@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARMY TIX - BTS Concert Ticket</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui,sans-serif}
+  body{background:#0b0618;color:#fff;overflow-x:hidden}
+  header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 5%;background:rgba(11,6,24,.85);backdrop-filter:blur(12px);border-bottom:1px solid #2a1a5e}
+  .logo{font-weight:900;font-size:22px;letter-spacing:.5px}
+  .logo span{color:#a78bfa}
+  .cart-btn{background:#fff;color:#111;padding:10px 18px;border-radius:999px;border:0;font-weight:800;cursor:pointer}
+  .hero{padding:50px 5% 30px;text-align:center;background:radial-gradient(600px 300px at 50% 0%,#7c3aed55,transparent)}
+  .hero h1{font-size:clamp(36px,7vw,68px);line-height:.95;font-weight:900}
+  .hero h1 i{color:#c084fc;font-style:normal}
+  .hero p{margin:16px auto;max-width:560px;color:#cbd5e1}
+  .badge{display:inline-block;background:#7c3aed;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:1px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:20px 5% 60px}
+  .card{background:#170f2e;border:1px solid #2e1a5e;border-radius:24px;overflow:hidden;transition:.3s}
+  .card:hover{transform:translateY(-6px);border-color:#a78bfa}
+  .card-top{height:170px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+  .vip{background:linear-gradient(135deg,#f59e0b,#ec4899,#7c3aed)}
+  .cat1{background:linear-gradient(135deg,#06b6d4,#7c3aed)}
+  .cat2{background:linear-gradient(135deg,#22c55e,#0ea5e9)}
+  .cat3{background:linear-gradient(135deg,#64748b,#334155)}
+  .price{font-size:28px;font-weight:900}
+  .card-body{padding:18px}
+  .card-body h3{font-size:20px}
+  .card-body ul{margin:12px 0;color:#cbd5e1;font-size:14px;line-height:1.8;padding-left:18px}
+  .qty{display:flex;align-items:center;gap:12px;margin:14px 0}
+  .qty button{width:36px;height:36px;border-radius:50%;border:1px solid #444;background:#fff;color:#000;font-size:20px;cursor:pointer}
+  .qty b{font-size:18px;min-width:20px;text-align:center}
+  .add{width:100%;padding:13px;border:0;border-radius:14px;background:#a78bfa;color:#111;font-weight:900;cursor:pointer;font-size:15px}
+  .add:hover{background:#fff}
+  /* Cart Drawer */
+  #drawer{position:fixed;right:0;top:0;width:min(400px,92vw);height:100%;background:#fff;color:#111;padding:22px;transform:translateX(105%);transition:.35s;z-index:99;overflow:auto}
+  #drawer.open{transform:none}
+  #drawer h2{font-size:24px}
+  .item{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid #eee;font-size:14px}
+  .total{display:flex;justify-content:space-between;font-weight:900;font-size:18px;margin:16px 0}
+  input{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px}
+  .checkout{width:100%;padding:14px;background:#7c3aed;color:#fff;border:0;border-radius:14px;font-weight:900;cursor:pointer}
+  .close{float:right;border:0;background:#eee;padding:8px 12px;border-radius:50%;cursor:pointer}
+  footer{text-align:center;padding:20px;color:#94a3b8;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ARMY<span>TIX 💜</span></div>
+  <div>📍 Jakarta • 12 Sep 2027</div>
+  <button class="cart-btn" onclick="toggleCart()">🛒 Keranjang (<span id="cartCount">0</span>)</button>
+</header>
+
+<section class="hero">
+  <span class="badge">✨ BTS WORLD TOUR - LIVE IN JAKARTA ✨</span>
+  <h1>BTS <i>LOVE YOURSELF</i><br>SPEAK YOURSELF</h1>
+  <p>Gelora Bung Karno • 12 September 2027 • Open Gate 16.00 WIB<br>100% Resmi • E-Ticket langsung masuk email • Bisa refund H-7</p>
+  <p style="font-size:13px;color:#a78bfa">🔥 Sisa tiket hari ini: <b id="stock">1.247</b> • 2.318 ARMY lagi lihat halaman ini</p>
+</section>
+
+<div class="grid" id="ticketGrid"></div>
+
+<div id="drawer">
+  <button class="close" onclick="toggleCart()">✕</button>
+  <h2>Keranjang Kamu</h2>
+  <p style="color:#666;font-size:13px;margin:6px 0 14px">Cek lagi sebelum checkout ya, ARMY!</p>
+  <div id="cartItems"><p style="color:#888">Keranjang masih kosong. Yuk borong!</p></div>
+  <div class="total"><span>Total</span><span id="totalPrice">Rp 0</span></div>
+  <input id="nama" placeholder="Nama lengkap sesuai KTP">
+  <input id="email" placeholder="Email untuk e-ticket">
+  <input id="wa" placeholder="No. WhatsApp">
+  <button class="checkout" onclick="checkout()">Checkout Sekarang →</button>
+  <p id="success" style="display:none;margin-top:14px;background:#dcfce7;padding:12px;border-radius:12px;font-weight:700">✅ Yeay! Order berhasil. E-Ticket dikirim ke email kamu. Borahae 💜</p>
+  <p style="font-size:12px;color:#888;margin-top:12px">Pembayaran: QRIS • VA BCA/BRI/Mandiri • Kartu Kredit • PayLater</p>
+</div>
+
+<footer>© 2026 ARMYTIX - Fan-made demo. Bukan situs resmi BTS / HYBE.</footer>
+
+<script>
+const tickets = [
+  {id:'vip', name:'VIP SOUNDCHECK', price:4500000, desc:'Soundcheck + Send-off + Merch Exclusive', cls:'vip', tag:'PALING LARIS 🔥'},
+  {id:'cat1', name:'CAT 1 - Festival Standing', price:2850000, desc:'Depan panggung • Free Lightstick', cls:'cat1', tag:'BEST VIEW'},
+  {id:'cat2', name:'CAT 2 - Tribune A', price:1950000, desc:'Tribune tengah • View panggung full', cls:'cat2', tag:'HEMAT'},
+  {id:'cat3', name:'CAT 3 - Tribune B', price:1250000, desc:'Tribune atas • Tetap seru bareng ARMY', cls:'cat3', tag:'TERJANGKAU'},
+];
+let cart = {};
+let qtyTemp = {};
+
+function render(){
+  document.getElementById('ticketGrid').innerHTML = tickets.map(t=>`
+    <div class="card">
+      <div class="card-top ${t.cls}"><span style="background:#00000055;padding:6px 10px;border-radius:999px;font-size:12px;width:fit-content">${t.tag}</span><div class="price">Rp ${t.price.toLocaleString('id-ID')}</div></div>
+      <div class="card-body">
+        <h3>${t.name}</h3>
+        <ul><li>${t.desc}</li><li>1 E-Ticket + 1 QR Code</li><li>Gratis Photocard Random Member</li></ul>
+        <div class="qty">
+          <button onclick="changeQty('${t.id}',-1)">-</button><b id="qty-${t.id}">1</b><button onclick="changeQty('${t.id}',1)">+</button>
+          <span style="font-size:12px;color:#94a3b8">Stok: Tersedia</span>
+        </div>
+        <button class="add" onclick="addToCart('${t.id}')">+ Tambah ke Keranjang</button>
+      </div>
+    </div>`).join('');
+}
+function changeQty(id,delta){
+  qtyTemp[id] = Math.max(1,(qtyTemp[id]||1)+delta);
+  document.getElementById('qty-'+id).innerText = qtyTemp[id];
+}
+function addToCart(id){
+  let q = qtyTemp[id]||1;
+  cart[id]=(cart[id]||0)+q;
+  updateCart();
+  toggleCart(true);
+}
+function updateCart(){
+  let count=0,total=0,html='';
+  for(let id in cart){
+    let t=tickets.find(x=>x.id==id);
+    let sub=t.price*cart[id]; total+=sub; count+=cart[id];
+    html+=`<div class="item"><div><b>${t.name}</b><br>${cart[id]} x Rp ${t.price.toLocaleString('id-ID')}</div><b>Rp ${sub.toLocaleString('id-ID')}</b></div>`;
+  }
+  document.getElementById('cartItems').innerHTML = html || '<p style="color:#888">Keranjang masih kosong.</p>';
+  document.getElementById('cartCount').innerText=count;
+  document.getElementById('totalPrice').innerText='Rp '+total.toLocaleString('id-ID');
+}
+function toggleCart(open){
+  document.getElementById('drawer').classList.toggle('open', open ?? !document.getElementById('drawer').classList.contains('open'));
+}
+function checkout(){
+  if(!document.getElementById('nama').value || !document.getElementById('email').value) return alert('Isi nama & email dulu ya!');
+  if(Object.keys(cart).length===0) return alert('Keranjang masih kosong!');
+  document.getElementById('success').style.display='block';
+  cart={}; updateCart();
+}
+render();
+</script>
+</body>
+</html>
